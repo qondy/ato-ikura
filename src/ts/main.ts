@@ -423,6 +423,40 @@ function renderRank(list: PeriodSummary[]): void {
   avgBox.appendChild(textEl('p', 'source-note', `出典：${SURVEY_2024.source}`));
 }
 
+/** 直近6か月の「使った額」を棒グラフで表示（線は使えた額＝予算） */
+function renderMonthChart(list: PeriodSummary[], cur: string): void {
+  const box = $('month-chart');
+  box.replaceChildren();
+  const rows = list.filter((p) => p.key <= cur).slice(-6);
+  const max = Math.max(1, ...rows.map((p) => Math.max(p.spent, p.available)));
+  const labels: string[] = [];
+  for (const p of rows) {
+    const col = document.createElement('div');
+    col.className = `month-chart__col${p.remain < 0 ? ' is-over' : ''}${p.key === cur ? ' is-current' : ''}`;
+    const area = document.createElement('div');
+    area.className = 'month-chart__area';
+    const bar = document.createElement('div');
+    bar.className = 'month-chart__bar';
+    bar.style.height = `${Math.round((p.spent / max) * 100)}%`;
+    area.appendChild(bar);
+    if (p.available > 0) {
+      const line = document.createElement('div');
+      line.className = 'month-chart__budget';
+      line.style.bottom = `${Math.round((p.available / max) * 100)}%`;
+      area.appendChild(line);
+    }
+    const month = `${Number(p.key.slice(5, 7))}月`;
+    col.append(
+      textEl('div', 'month-chart__value', yen(p.spent)),
+      area,
+      textEl('div', 'month-chart__label', p.key === cur ? '今月' : month),
+    );
+    box.appendChild(col);
+    labels.push(`${month} ${yen(p.spent)}${p.remain < 0 ? '（オーバー）' : ''}`);
+  }
+  box.setAttribute('aria-label', `使った額の推移：${labels.join('、')}`);
+}
+
 function renderHistory(list: PeriodSummary[]): void {
   const s = state.settings!;
   const cur = currentPeriod(s);
@@ -430,6 +464,7 @@ function renderHistory(list: PeriodSummary[]): void {
   $('stat-streak').textContent = String(withinStreak(list, cur));
   $('stat-within').textContent = `${done.filter((p) => p.remain >= 0).length}/${done.length}`;
   $('stat-piggy').textContent = yen(piggyBalance(state.periods));
+  renderMonthChart(list, cur);
 
   const box = $('history-list');
   box.replaceChildren();
