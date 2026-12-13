@@ -10,7 +10,7 @@ import {
   summarize, currentPeriod, todayInfo, expensesIn, byCategory, withinStreak, piggyBalance, allowanceFor, yen,
 } from './calc';
 import {
-  todayKey, periodLabel, rangeLabel, shiftPeriod, dayLabel, shortDate, periodOfDate,
+  todayKey, periodLabel, rangeLabel, shiftPeriod, dayLabel, shortDate, periodOfDate, periodRange, daysBetween,
 } from './dates';
 import {
   CATEGORIES, categoryLabel, SURVEY_ITEMS, SURVEY_SOURCE, SURVEY_2024, PAYDAY_OPTIONS,
@@ -229,6 +229,26 @@ function renderAll(): void {
   btnPiggySubmit.disabled = state.pending.has('piggy');
 }
 
+/** 新しい月の最初の1週間だけ、先月のふりかえりをひとこと出す（すでに計算済みの集計から出すので読み取りは増えない） */
+function renderLastMonth(list: PeriodSummary[], cur: string): void {
+  const el = $('remain-lastmonth');
+  const s = state.settings!;
+  const prev = summaryOf(list, shiftPeriod(cur, -1));
+  const sinceStart = daysBetween(periodRange(cur, s.payday).start, todayKey());
+  if (!prev || sinceStart > 6) { el.hidden = true; return; }
+  let text: string;
+  if (prev.remain >= 0) {
+    const streak = withinStreak(list, cur);
+    text = prev.remain > 0 ? `先月は ${yen(prev.remain)} 残せました！` : '先月はぴったり使い切りました！';
+    if (streak >= 2) text += `（${streak}か月連続で予算内）`;
+  } else {
+    text = `先月は ${yen(-prev.remain)} オーバー。今月はここから仕切り直しです`;
+  }
+  el.textContent = text;
+  el.classList.toggle('is-good', prev.remain >= 0);
+  el.hidden = false;
+}
+
 function renderHome(list: PeriodSummary[]): void {
   const s = state.settings!;
   const cur = currentPeriod(s);
@@ -254,6 +274,7 @@ function renderHome(list: PeriodSummary[]): void {
     over: s.carryMinus ? 'オーバーした分は、翌月のお小遣いから差し引かれます' : '今月はオーバー。翌月は仕切り直しです',
   }[info.pace];
   $('remain-pace').textContent = paceText;
+  renderLastMonth(list, cur);
 
   const dl = $('remain-breakdown');
   dl.replaceChildren();
