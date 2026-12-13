@@ -188,6 +188,19 @@
     line-height: 1.6;
   }
 
+  &__lastmonth {
+    margin-top: $spacing-sm;
+    padding: $spacing-xs $spacing-sm;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.18);
+    font-size: $font-size-sm;
+    line-height: 1.6;
+
+    &.is-good::before {
+      content: '🎉 ';
+    }
+  }
+
   &__breakdown {
     margin: $spacing-md 0 0;
     padding-top: $spacing-md;
