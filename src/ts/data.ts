@@ -15,6 +15,8 @@ export const CATEGORIES: Category[] = [
   { key: 'pc', label: 'PC・通信' },
   { key: 'car', label: '車・ガソリン' },
   { key: 'grooming', label: '身だしなみ' },
+  { key: 'gadget', label: 'ガジェット' },
+  { key: 'game', label: 'ゲーム' },
   { key: 'other', label: 'その他' },
 ];
 
