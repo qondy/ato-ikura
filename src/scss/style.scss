@@ -3,9 +3,15 @@
 @import 'base';
 @import 'memo';
 @import 'app';
+@import 'webpush';
 
 :root {
   --memo-accent: #{$color-primary-ink};
+  --webpush-accent: #{$color-primary-ink};
+}
+
+.push-box {
+  margin-top: 24px;
 }
 
 /* iOS Safari: inputへのフォーカス時の自動拡大を防ぐ(16px未満だと発生) */

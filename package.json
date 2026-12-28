@@ -8,14 +8,21 @@
     "build:js": "esbuild src/ts/main.ts --bundle --minify --target=es2018 --format=iife --outfile=js/main.js",
     "build": "npm run build:css && npm run build:js",
     "dev": "npm run build:js && sass --watch src/scss/style.scss:css/style.css",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc -p api/tsconfig.json"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/web-push": "^3.6.4",
     "esbuild": "^0.28.2",
     "sass": "^1.77.6",
     "typescript": "^5.5.3"
   },
   "dependencies": {
-    "firebase": "^12.15.0"
+    "firebase": "^12.15.0",
+    "firebase-admin": "^13.10.0",
+    "web-push": "^3.6.7"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }
