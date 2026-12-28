@@ -18,6 +18,8 @@ import {
 import { Expense, PeriodDoc, PeriodSummary, Settings } from './types';
 import { initClickTracking, track } from './analytics';
 import { initTextareas } from './memo-ui';
+import { db } from './firebase';
+import { mountPushPanel, forgetPushOnLogout } from './webpush';
 
 initClickTracking();
 
@@ -846,8 +848,18 @@ btnGoogleLogin.addEventListener('click', async () => {
   }
 });
 
+let loggingOut = false;
 $('btn-logout').addEventListener('click', () => {
-  void logout().catch(() => showToast('ログアウトできませんでした'));
+  if (loggingOut) return;
+  loggingOut = true;
+  const uid = state.uid;
+  // この端末に前の人の通知が届き続けないよう、ログアウトの前に通知の登録を外す
+  (uid ? forgetPushOnLogout(db, uid) : Promise.resolve())
+    .then(() => logout())
+    .catch(() => showToast('ログアウトできませんでした'))
+    .finally(() => {
+      loggingOut = false;
+    });
 });
 
 function stopSubscriptions(): void {
@@ -856,9 +868,12 @@ function stopSubscriptions(): void {
 }
 
 let firstSettingsCheck = true;
+let unmountPush: (() => void) | null = null;
 
 onAuthChange((user: User | null) => {
   stopSubscriptions();
+  unmountPush?.();
+  unmountPush = null;
   [settingsOverlay, expenseOverlay, piggyOverlay, confirmOverlay, feedbackOverlay].forEach(closeOverlay);
   state.settings = null;
   state.expenses = [];
@@ -901,6 +916,13 @@ onAuthChange((user: User | null) => {
     subscribeExpenses(user.uid, (items) => { state.expenses = items; state.loaded.expenses = true; renderAll(); }, onError),
     subscribePeriods(user.uid, (items) => { state.periods = items; state.loaded.periods = true; renderAll(); }, onError),
   );
+  unmountPush = mountPushPanel({
+    box: $('push-box'),
+    db,
+    user,
+    description: '支給日の朝と、今月の残りが少なくなった日（ちょっと早めのペース・使いすぎになった最初の日）の朝8時ごろにお知らせします。',
+    onTrack: (name) => track(name),
+  });
 });
 
 initTextareas();

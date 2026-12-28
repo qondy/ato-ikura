@@ -1,0 +1,59 @@
+// Web Push の設定カード（共通部品）。アプリ側で --webpush-accent を指定する
+.webpush {
+  --webpush-accent-fallback: #2c3e50;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff;
+
+  &__title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+
+  &__desc,
+  &__status,
+  &__note {
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 8px;
+  }
+
+  &__status {
+    color: #555;
+  }
+
+  &__note {
+    color: var(--webpush-accent, var(--webpush-accent-fallback));
+    margin: 8px 0 0;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__btn {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid var(--webpush-accent, var(--webpush-accent-fallback));
+    background: #fff;
+    color: var(--webpush-accent, var(--webpush-accent-fallback));
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+
+    &--primary {
+      background: var(--webpush-accent, var(--webpush-accent-fallback));
+      color: #fff;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+  }
+}
